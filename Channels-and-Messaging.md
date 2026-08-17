@@ -99,10 +99,27 @@ confirmed it.
 
 RTTTL ringtones, in the same format Meshtastic firmware uses.
 
-- A **duration** setting for how long the alert plays when a DM arrives.
-- A **ringtone** field taking RTTTL, with a **Preview** button.
-- Mute per channel (channel Settings) or per conversation (**Mute Ringtone** in
-  the DM tab).
+On the **Sounds** toolbar row:
+
+- **Mode** — how long an alert plays: Off, once, or 5/10/30 seconds. **Off
+  silences everything**, including a script's `ring:` action.
+- **Volume** — 0-100%, shared by every alert.
+- **Tones…** — opens the Sounds dialog.
+- **Preview** — plays the message tone.
+
+The **Sounds** dialog holds the two tunes, which share the mode and volume
+above:
+
+| Tune | |
+| --- | --- |
+| **Message tone** | A direct message, or unmuted channel traffic. Defaults to the stock Meshtastic ringtone. |
+| **Geofence tone** | A node entering or leaving a waypoint's geofence. Defaults to a short chime, `chirp:d=32,o=5,b=160:c,e,g`, so a crossing reads differently from someone talking to you. |
+
+Each has its own **Test** button, and **Restore defaults** puts both tunes back
+without touching mode or volume.
+
+Mute per channel (channel Settings) or per conversation (**Mute Ringtone** in
+the DM tab); both also suppress geofence chimes for that channel or node.
 
 ## Control and management packets
 

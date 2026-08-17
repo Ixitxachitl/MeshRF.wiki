@@ -90,6 +90,19 @@ corners directly, with no Ctrl needed; **Clear box** discards it.
 The geofence and ATAK fields MeshRF uses are upstream official Meshtastic
 fields, not extensions.
 
+**What a crossing does.** MeshRF checks every position it hears, and its own,
+against every active fence. On a crossing it posts a line to the waypoint's
+channel — *"Alice entered geofence Base Camp"* — marks the tab for attention,
+stores the line so it survives a restart, and sounds the **geofence tone** (a
+short chime by default; see
+[Channels and Messaging](Channels-and-Messaging#notifications)). Channel and
+per-node mutes apply, as they do to ordinary traffic.
+
+Only a *change* raises an alert. The first position seen for a given node and
+fence records where it is without announcing anything — with no previous
+reading there is no crossing to report, so nodes already sitting inside a fence
+when the app starts stay quiet until they actually leave.
+
 ### Retiring a waypoint
 
 There is **no delete on the wire**. A waypoint is retired by sending it again

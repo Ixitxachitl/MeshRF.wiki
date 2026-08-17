@@ -95,6 +95,22 @@ Actions run top to bottom.
 | `when:` | Optional on **any** action: run this one only while a test holds, and carry on with the rest either way. Takes the same `value:`/comparison keys as `require:` — two replies with opposite `when:` entries is how a script chooses between them. |
 | `delay: 30s` | Wait before the next action. Maximum 1h. |
 | `log: "text"` | Write a line to the MeshRF log. Transmits nothing — useful while testing. |
+| `ring: default` | Sound the ringtone on this machine. Transmits nothing, so it does not count against the airtime budget. |
+| `ring: "chirp:d=32,o=5,b=160:c,e,g"` | A bare scalar is the tune, as RTTTL. `default` means the message tone configured in **Sounds**. |
+| `  tune: "…"` | Indented form. Optional — omit, or say `default`, for the configured message tone. |
+| `  volume: 40` | Optional, 0-100. Omit for the configured volume. |
+
+`ring:` never sounds while the **Sounds** mode is **Off**. Tune and volume are
+preferences a script may override; Off is a decision the operator made, and a
+script does not get to overrule it.
+
+```yaml
+action:
+  - ring:
+      tune: "chirp:d=32,o=5,b=160:c,e,g"
+      volume: 60
+  - log: "someone is at the gate"
+```
 
 ### Waypoints
 
