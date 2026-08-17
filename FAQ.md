@@ -30,8 +30,8 @@ Software demod off a general-purpose SDR front end is roughly **20 dB less
 sensitive** than a real SX1262. You'll hear the nodes a hardware node hears
 comfortably and miss the marginal ones at the edge.
 
-No setting fixes it — it's the front end, not the software. Receiving on an
-[[SX1262 USB Sticks|SX1262 stick]] does fix it, at the cost of the spectrum and
+No setting fixes it — it's the front end, not the software. Receiving on
+[[SX1262 USB Sticks]] does fix it, at the cost of the spectrum and
 waterfall.
 
 ## Can I transmit with an RTL-SDR?
