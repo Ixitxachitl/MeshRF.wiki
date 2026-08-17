@@ -1,0 +1,122 @@
+# Map and Waypoints
+
+An OpenStreetMap-based view of every node with a known position, plus full
+waypoint send and receive including geofences.
+
+## The map
+
+Controls along the top:
+
+| Control | |
+| --- | --- |
+| **+** / **–** | Zoom. |
+| **⌂** | Go to your location. |
+| **⛶** | Fit all visible nodes. |
+| **◎** | Follow GPS / location — keeps the view centred as your position updates. |
+| **⁙** | Cluster overlapping nodes. On by default. |
+
+Clustering and the large-node-count performance tuning matter once a mesh gets
+big: a few hundred markers at low zoom is otherwise a lot of overlapping pins.
+
+The map respects the Nodes table's filters, so narrowing the node list narrows
+the map with it.
+
+### Node labels
+
+The **label** picker chooses what each marker is captioned with. Any label falls
+back to the node number when the value isn't available, so a marker is never
+blank.
+
+- **Short Name** (default) and **Long Name**
+- **Node Number**
+- **Temperature**, **Humidity**, **Pressure**, **Gas Resistance**, **IAQ**
+- **PM1.0 / PM2.5 / PM10**, in both **std** and **env** variants
+- **Ch1/Ch2/Ch3 Voltage** and **Current**
+
+Labelling by a telemetry field turns the map into a sensor display — every node's
+temperature visible at once, without opening anything.
+
+### Basemap
+
+A **tile provider** picker selects the basemap. Tiles are fetched from the
+provider you choose, so the map needs network access; nodes and waypoints
+themselves are local and render without it.
+
+### Location history
+
+Recorded position history can be drawn on the map, so a node that moves leaves a
+visible track. See [[Nodes and Telemetry]].
+
+### Setting your home location
+
+Your home location can come from a point picked on the map, or from a USB serial
+GPS. Either way it feeds the distance filter, the `{my.lat}` / `{my.lon}` script
+placeholders, and the `within:` distance tests in scripts and feed syncs.
+Configure it in **My Node → Configure**.
+
+## Waypoints
+
+Waypoints are Meshtastic map markers, sent over the mesh and received from it.
+
+**Ctrl+left-click** on the map drops a waypoint at that point using the settings
+in the waypoint panel.
+
+### Waypoint settings
+
+| Setting | |
+| --- | --- |
+| **Icon** | Click to pick an emoji, or **Clear** to send the waypoint with no icon at all. |
+| **Name** | Label for new Ctrl+click waypoints. |
+| **Description** | Longer text shown when the marker is opened. |
+| **Lock to me** | Sets `Waypoint.locked_to` to your node number, so compliant clients refuse edits and deletes from other nodes. |
+| **Set expiration** | When the waypoint lapses. Without one it stays on everyone's map until cleared by hand. |
+
+### Geofences
+
+A waypoint can carry a fence, and receivers crossing it can be alerted.
+
+**Circular** — tick **Add geofence** and give a radius in metres
+(`Waypoint.geofence_radius`). Then:
+
+- **Notify on enter** / **Notify on exit** — alert on the crossing.
+- **Favorites only** — raise enter/exit notifications only for nodes marked
+  favorite, per receiver.
+
+**Bounding box** — tick **Add bounding box geofence** for a rectangular fence
+(`Waypoint.bounding_box`). It can be combined with a circular radius on the same
+waypoint. **Pick corners on map** turns on a mode where you click two opposite
+corners directly, with no Ctrl needed; **Clear box** discards it.
+
+The geofence and ATAK fields MeshRF uses are upstream official Meshtastic
+fields, not extensions.
+
+### Retiring a waypoint
+
+There is **no delete on the wire**. A waypoint is retired by sending it again
+with an expiry in the past — which is exactly what [[Feed Syncs]] does when a
+record leaves its feed.
+
+## Waypoints from scripts
+
+A script can drop a waypoint, with a geofence and enter/exit alerts, from an
+`http:` result — a lightning strike, a wildfire perimeter, anything an API will
+tell you about. See [[Automation Scripts]] and [[Feed Syncs]].
+
+```yaml
+- waypoint:
+    lat: "{http.lat}"
+    lon: "{http.lon}"
+    name: "Lightning"
+    icon: ⛈
+    radius: 30mi
+    expires: 1h
+    notify_on_enter: true
+```
+
+Scripted waypoints default to **locked to you**, so a script's markers cannot be
+rewritten by someone else. Feed syncs default the other way, because a mirrored
+marker is placed unattended and may outlive this node's interest in it.
+
+---
+
+Related: [[Nodes and Telemetry]] · [[Feed Syncs]]
