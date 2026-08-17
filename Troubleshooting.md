@@ -66,8 +66,8 @@ Expected. Software demodulation off a general-purpose SDR front end is roughly
 **20 dB less sensitive** than a real SX1262. You will hear the nodes a hardware
 node hears comfortably and miss the marginal ones.
 
-No setting fixes this — it's the front end. Receiving on an
-[[SX1262 USB Sticks|SX1262 stick]] does.
+No setting fixes this — it's the front end. Receiving on
+[[SX1262 USB Sticks]] does.
 
 ## Transmit is greyed out or does nothing
 
