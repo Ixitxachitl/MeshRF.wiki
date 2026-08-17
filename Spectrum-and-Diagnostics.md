@@ -12,6 +12,24 @@ show and the display says so rather than sitting empty. See
 Live spectrum across the receiver's bandwidth, with a scrolling waterfall
 beneath it.
 
+![Spectrum and waterfall](shot-waterfall.png)
+
+Above: an RTL-SDR at 2.4 MS/s, tuned to 913.125 MHz. The trace along the top is
+the live spectrum; the frequency axis runs beneath it; the waterfall scrolls
+downwards under that. The short bright marks are individual transmissions — the
+green ones clustered near the tuned centre are mesh traffic, the fainter ones
+elsewhere are other users of the band.
+
+The radio and display controls sit in the toolbar above the panel:
+
+![Radio and waterfall toolbar](shot-toolbar.png)
+
+Reading left to right: the RX backend and sample rate, the TX device, then
+region, preset and the derived modem parameters (SF, bandwidth, coding rate,
+slot, centre frequency). The second row carries receive gain and the transmit
+board and power. The third row is the display itself — units, colormap, **Auto
+levels** with its floor and ceiling, waterfall **Speed**, and **DC block**.
+
 | Control | |
 | --- | --- |
 | **Auto levels** | Track the 5th/99th percentile of recent frames, so the colour scale follows the actual noise floor instead of needing manual adjustment. |

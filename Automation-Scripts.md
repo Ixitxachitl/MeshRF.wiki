@@ -55,6 +55,15 @@ your file alone.
 
 Open it with the **Scripts** button in the My Node row.
 
+![The Scripts window](shot-scripts.png)
+
+The master **Run scripts** switch and **Dry run** sit at the top, next to a
+running count of how many scripts are armed and how many times they have fired
+in the last hour. The list beneath runs top to bottom; the arrows reorder it and
+each checkbox arms one script. **Reload**, **Open folder**, **Credentials** and
+**Help** are along the top right. Double-clicking a script opens it in the
+editor pane on the right.
+
 - Every script listed in execution order, each with an **enable** toggle.
 - An embedded **editor** that refuses to save a script it cannot parse, reporting
   the line and column and suggesting the key you probably meant.
