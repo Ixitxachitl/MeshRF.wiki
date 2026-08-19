@@ -54,7 +54,7 @@ automatically via the `Init Submodules` task.
 
 | Submodule | |
 | --- | --- |
-| `third_party/meshtastic_protobufs` | Meshtastic protobuf schemas. Tracks the `games` branch of [Ixitxachitl/meshtastic-protobufs](https://github.com/Ixitxachitl/meshtastic-protobufs/tree/games), a fork of [meshtastic/protobufs](https://github.com/meshtastic/protobufs) whose **only** addition is a set of game/leaderboard messages. Every other field MeshRF uses — geofence, ATAK and the rest — is upstream Meshtastic. |
+| `third_party/meshtastic_protobufs` | Meshtastic protobuf schemas. Tracks `master` on [meshtastic/protobufs](https://github.com/meshtastic/protobufs) with **no local modifications** — every field MeshRF uses, geofence and ATAK included, is official Meshtastic. |
 | `third_party/hackrf` | HackRF source. Built during the native build **on Windows only**. |
 | `third_party/rtlsdr` | RTL-SDR source. Same. |
 

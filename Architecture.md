@@ -89,12 +89,12 @@ location tracks go back as far as you have been listening.
 ## Protobufs
 
 Schemas come from a git submodule at `third_party/meshtastic_protobufs`, tracking
-the `games` branch of
-[Ixitxachitl/meshtastic-protobufs](https://github.com/Ixitxachitl/meshtastic-protobufs/tree/games).
+`master` on [meshtastic/protobufs](https://github.com/meshtastic/protobufs)
+with **no local modifications**. Every field MeshRF uses — geofence, ATAK, and
+the rest — is official Meshtastic.
 
-That fork's **only** addition to upstream is a set of game/leaderboard messages.
-Every other field MeshRF uses — geofence, ATAK, and the rest — is upstream
-official Meshtastic.
+It used to track a fork carrying a `GAME_APP` port and its leaderboard message.
+Nothing was left using them, so the fork went with them.
 
 The schemas are compiled by `Grpc.Tools` at build time, so everything under
 `Meshtastic.Protobufs` follows the submodule without anyone touching it — and
