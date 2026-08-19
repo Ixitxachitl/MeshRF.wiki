@@ -49,13 +49,36 @@ Actions run top to bottom.
 
 | Key | |
 | --- | --- |
-| `reply: "text"` | Answer in the conversation the trigger arrived on, threaded under the message. |
+| `reply: "text"` | Answer in the conversation the trigger arrived on, threaded under the message. To answer anywhere else, use `send:`. |
 | `send:` | Send somewhere specific. Takes the indented keys below. |
 | `  to: "{from.id}"` | Destination node. A node id, or a placeholder that becomes one. |
 | `  channel: LongFast` | Destination channel instead of a node. Use one of `to:`/`channel:`, not both. |
+| `  channel: primary` | The primary **by role**. On a mesh running a default preset the primary has no name of its own, so this is the only way to name it. |
 | `  text: "…"` | The message body. **Required.** |
 | `  reply_link: true` | Thread the message under the one that triggered it. |
 | `react: 👍` | Emoji tapback on the triggering message. |
+
+#### Answering somewhere other than where it came from
+
+`reply:` goes back to the conversation the trigger arrived on, which is right for
+a signal report and wrong for anything that has to reach a particular person or a
+particular channel. `send:` is the form that names its own destination, and
+`reply_link: true` keeps it threaded under the message that set it off:
+
+```yaml
+action:
+  - send:
+      to: "{from.id}"      # the sender, by DM, off a busy channel
+      text: "…"
+      reply_link: true
+  - send:
+      channel: Alerts      # one channel, whatever the trigger arrived on
+      text: "…"
+```
+
+Naming neither means the primary. A `channel:` that matches no configured
+channel — or one whose role is **Disabled** — falls back to the primary and says
+so in the log.
 
 ### Protocol
 
@@ -125,8 +148,13 @@ action:
 | `  radius: 30mi` | Geofence radius. Accepts `mi`, `km`, `m`; a bare number means metres. |
 | `  expires: 1h` | How long it lasts. Without one it stays on everyone's map until cleared by hand, and the editor warns. |
 | `  notify_on_enter: true` | Alert receivers crossing into the fence. Needs a radius. Also `notify_on_exit`. |
-| `  channel: LongFast` | Channel to send on. Defaults to the primary. |
+| `  to: "{from.id}"` | Address the marker to one node instead of broadcasting it. A node id, or a placeholder that becomes one. |
+| `  channel: LongFast` | Channel to broadcast on. Use one of `to:`/`channel:`, not both. Defaults to the primary; `channel: primary` says so out loud. |
 | `  lock_to_me: false` | Let others edit the marker. **On** by default, so a script's markers cannot be rewritten. |
+
+A marker addressed to a node still travels under the primary channel's key. The
+address only says who it is for, so it saves every other node drawing it rather
+than keeping it from them.
 
 ## Placeholders
 
@@ -235,6 +263,8 @@ always.
 | **Save** | Blocked while the script has errors — an unparseable file would be a script that silently never runs. |
 | **Click a problem** | Selects the line it came from. |
 | **Warnings** | Do not block saving. They flag things that parse but probably are not what you meant. |
+| **Suggestions** | A list of what this node already knows appears while you type a `to:`, `from:`, `not_from:`, `channel:` or `credential:` value — your configured channels, the nodes you have heard most recently, and your stored credentials. **Ctrl+Space** asks for it, **Enter**/**Tab** accepts, **Esc** closes. |
+| **Node names** | A node id is inserted quoted, since a bare `!a1b2c3d4` opens a YAML tag and the file stops parsing, and the node's name goes in after it as a comment. Eight hex digits say nothing about whose radio they are six months later. |
 
 ---
 

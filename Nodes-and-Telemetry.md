@@ -68,19 +68,54 @@ MeshRF decodes and displays:
   variants.
 - **Power metrics** — channel 1/2/3 voltage and current.
 
-Channel utilization and TX airtime are surfaced in the UI for your own node as
-well, which is the number to watch before turning automation loose.
+### Your own device metrics
+
+MeshRF reports the same four figures every other node does, and they are real
+measurements rather than placeholders.
+
+- **Channel utilization** — everything heard or sent in the last minute.
+- **Air TX** — your own transmissions over the last hour.
+- **Uptime** — how long **RX has been running**, not how long the app has been
+  open. A node that is not listening is not up.
+- **Battery and voltage** — the **host machine's**, read per platform
+  (`GetSystemPowerStatus` plus WMI on Windows, sysfs on Linux, `pmset`/`ioreg`
+  on macOS). A laptop running MeshRF is as much a battery-powered node as a
+  handheld. A desktop with no battery reports mains, and an unknown reading is
+  distinct from zero — a battery reading 0% is flat, one reading nothing was not
+  found.
+
+Firmware counts utilisation off the radio's own timers. There is no such counter
+here, so each frame's time on air is estimated from the preset and its length and
+kept in a rolling window — the same one-minute and one-hour windows firmware
+uses. Received frames count before they are decoded, since a frame not addressed
+to you still occupied the channel.
+
+Channel utilization and TX airtime are the numbers to watch before turning
+automation loose.
 
 ### History
 
-**Telemetry** (in the My Node row, or in a DM tab, or from the Nodes table)
-opens a history window with graphs over the recorded series. Everything is stored
-locally, so the graph goes back as far as you have been listening.
+**Telemetry** and **Location** (in the My Node row, in a DM tab, or from the
+Nodes table) open history windows over the recorded series. Everything is stored
+locally, so a graph goes back as far as you have been listening, and each
+conversation keeps **one** window rather than stacking up duplicates.
+
+The windows open with their layout up — the telemetry window keeps its four
+groups and column headers, the location window keeps a map — rather than
+replacing everything with a line of text until the first sample arrives. Graphs
+update live as samples land, so a window left open follows the node.
+
+Every grid is multi-select. **Delete selected** on the grid's own context menu,
+or the **Delete** key, removes just those points — which is how a bad GPS fix or
+a sensor spike goes without clearing the whole series. **Clear** still removes
+everything, and neither is undoable.
 
 ## Location history
 
-**Location** opens recorded position history for a node — yours or anyone's.
-Positions are stored as they arrive, so a moving node leaves a track.
+**Location** opens recorded position history for a node — yours or anyone's,
+including your own position and telemetry, which MeshRF logs the same way it
+logs everyone else's. Positions are stored as they arrive, so a moving node
+leaves a track.
 
 The map can draw these tracks; see [[Map and Waypoints]].
 

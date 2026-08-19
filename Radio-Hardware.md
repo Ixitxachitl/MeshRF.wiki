@@ -98,31 +98,56 @@ looking at the signal and lets a real modem do the hard listening.
 
 ## Regions and bands
 
-| Region | Band (MHz) |
-| --- | --- |
-| `US` | 902.0 – 928.0 |
-| `EU_868` | 869.4 – 869.65 |
-| `EU_433` | 433.0 – 434.0 |
-| `CN` | 470.0 – 510.0 |
-| `JP` | 920.8 – 927.8 |
-| `ANZ` | 915.0 – 928.0 |
-| `ANZ_433` | 433.05 – 434.79 |
-| `RU` | 868.7 – 869.2 |
-| `KR` | 920.0 – 923.0 |
-| `TW` | 920.0 – 925.0 |
-| `IN` | 865.0 – 867.0 |
-| `NZ_865` | 864.0 – 868.0 |
-| `TH` | 920.0 – 925.0 |
-| `UA_433` | 433.0 – 434.7 |
-| `UA_868` | 868.0 – 868.6 |
-| `MY_433` | 433.0 – 435.0 |
-| `MY_919` | 919.0 – 924.0 |
-| `SG_923` | 917.0 – 925.0 |
-| `LORA_24` | 2400.0 – 2483.5 |
+| Region | Band (MHz) | | Region | Band (MHz) |
+| --- | --- | --- | --- | --- |
+| `US` | 902.0 – 928.0 | | `PH_433` | 433.0 – 434.7 |
+| `EU_433` | 433.0 – 434.0 | | `PH_868` | 868.0 – 869.4 |
+| `EU_868` | 869.4 – 869.65 | | `PH_915` | 915.0 – 918.0 |
+| `EU_866` | 865.6 – 867.6 | | `KZ_433` | 433.075 – 434.775 |
+| `EU_N_868` | 869.4 – 869.65 | | `KZ_863` | 863.0 – 868.0 |
+| `CN` | 470.0 – 510.0 | | `NP_865` | 865.0 – 868.0 |
+| `JP` | 920.5 – 923.5 | | `BR_902` | 902.0 – 907.5 |
+| `ANZ` | 915.0 – 928.0 | | `ITU1_2M` | 144.0 – 146.0 |
+| `ANZ_433` | 433.05 – 434.79 | | `ITU2_2M` | 144.0 – 148.0 |
+| `RU` | 868.7 – 869.2 | | `ITU3_2M` | 144.0 – 148.0 |
+| `KR` | 920.0 – 923.0 | | `ITU2_125CM` | 220.0 – 225.0 |
+| `TW` | 920.0 – 925.0 | | `ITU1_70CM` | 430.0 – 440.0 |
+| `IN` | 865.0 – 867.0 | | `ITU2_70CM` | 420.0 – 450.0 |
+| `NZ_865` | 864.0 – 868.0 | | `ITU3_70CM` | 430.0 – 450.0 |
+| `TH` | 920.0 – 925.0 | | `LORA_24` | 2400.0 – 2483.5 |
+| `UA_433` | 433.0 – 434.7 | | | |
+| `MY_433` | 433.0 – 435.0 | | | |
+| `MY_919` | 919.0 – 924.0 | | | |
+| `SG_923` | 917.0 – 925.0 | | | |
 
-Region, preset and slot together produce the centre frequency, matching upstream
-Meshtastic's channel plan. Transmit is gated on the region's band, so a device
-that cannot reach the selected region will not be allowed to transmit into it.
+Region, preset and slot together produce the centre frequency. The plan is built
+from **firmware's own region and preset tables** rather than from the upstream
+web calculator, which has drifted from them — so a slot number here lands on the
+same frequency a real node would use. Each region carries its own channel
+spacing, padding, default preset and ham override slot, and a preset too wide
+for its band is clamped exactly as firmware clamps it.
+
+Transmit is gated on the region's band, so a device that cannot reach the
+selected region will not be allowed to transmit into it. The ITU ham regions
+pair some presets with frequencies that firmware itself would place outside the
+band; MeshRF keeps those in band so the transmit gate has something sane to
+refuse, and reports the pairing as unsupported.
+
+### The Auto slot
+
+The slot picker's first entry is **Auto**, which is firmware's "no slot chosen"
+sentinel (`channel_num == 0`) rather than a slot of its own. On Auto the
+frequency follows the region, the preset and the **primary channel's name** —
+the same hash firmware uses, falling back to the preset name when the primary is
+unnamed.
+
+The picker shows it as **Auto (n)**, naming the slot it has currently resolved
+to, so you can see where Auto has landed without pinning it to find out. Renaming
+the primary, changing preset or promoting a different channel to primary all
+retune an Auto slot and leave a pinned one alone.
+
+Pin a number when you need to sit on a specific frequency. Leave it on Auto when
+you want to keep matching whatever the rest of the mesh derives.
 
 Picking a region is a statement about what you are legally allowed to do. MeshRF
 enforces the band and the plan; it does not know your licence.

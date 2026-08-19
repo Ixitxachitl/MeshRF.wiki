@@ -42,6 +42,7 @@ sync:
     description: "{item.data.acreage} acres"
     icon: "🔥"
     radius: 10mi
+    channel: primary   # or a name, or to: for one node
 ```
 
 ## Keys
@@ -59,7 +60,15 @@ sync:
 | `watch: []` | Says the records never change. |
 | `waypoint:` | The marker. Same keys as a script's, minus `lat`/`lon` — those come from the paths above — and its `name` and `description` are templates over `{item.*}`. |
 | `  expires:` | Usually omitted. A mirrored marker is retired when its record goes, not on a clock. |
+| `  channel: Fires` | Which channel the markers go out on. Defaults to the primary; `channel: primary` says so out loud, which is the only way to name a primary that has no name of its own. |
+| `  to: "!a1b2c3d4"` | Or address them to one node. A **literal** id only — a feed places its markers unprompted, so there is no message for a placeholder to come from. Use one of `to:`/`channel:`, not both. |
 | `  lock_to_me:` | **Off** by default here, unlike a script's waypoint. |
+
+A feed worth mirroring at all is usually worth its own channel: a busy source
+puts a lot of markers on everyone's map, and a channel people opt into is
+kinder than the one the whole mesh shares. A `channel:` naming nothing that
+exists falls back to the primary and says so in the log, which is not what you
+want discovering during a storm.
 
 ## Getting `watch:` right
 

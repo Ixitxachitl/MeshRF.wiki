@@ -96,12 +96,19 @@ real answer is most of the point — but skips `POST` and `PUT`.
 | --- | --- | --- |
 | `ping.yaml` | nothing | Answers `!ping` with a signal report. |
 | `test-hops.yaml` | a channel named Test | Answers anything saying "test" there with a keycap emoji for the hop count. |
+| `sos.yaml` | one node id | Relays `!sos` to an operator by DM, with a marker at the sender's last position, wherever the call came from. |
 | `ask-chatgpt.yaml` | OpenAI key | Answers `!ask <question>` from the chat completions API. |
 | `weather.yaml` | OpenWeather key | Answers `!wx` with a report for where the sender is, or for a postcode or place they name. |
 | `lightning-sync.yaml` | Xweather id + secret | Mirrors recent nearby strikes as point markers, retiring each as it ages out. |
 | `wildfire-sync.yaml` | nothing | Mirrors every nearby Watch Duty fire, keeping markers in step as they change and retiring them when they go out. |
 
 The last two are [[Feed Syncs]] rather than scripts.
+
+`sos.yaml` is the one to read for **answering somewhere other than where the
+trigger arrived**: it acknowledges the call on the channel it came in on, relays
+it to an operator by DM, and drops a marker at the sender's last known position
+addressed to that same operator. See [[Script Reference]] for the
+`to:`/`channel:` pair all three use.
 
 **Start with `ping.yaml`.** It needs no account and no network, so if it answers,
 the engine is armed and working — and anything that goes wrong afterwards is the

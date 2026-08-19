@@ -20,8 +20,8 @@ Each tab has **Settings**, **Copy** (messages to clipboard) and **Clear**
 
 | Field | Notes |
 | --- | --- |
-| **Name** | Must match the mesh exactly. Also feeds the default slot calculation. |
-| **Role** | Primary or secondary. |
+| **Name** | Must match the mesh exactly. The primary's name also feeds the Auto slot calculation — see [[Radio Hardware]]. |
+| **Role** | Primary, secondary or **Disabled**. |
 | **PSK** | **Default** for the well-known Meshtastic key; **Rnd 16** / **Rnd 32** to generate a private one. |
 | **Location sharing** | Whether positions go out on this channel. |
 | **Mute ringtone** | Suppress the incoming alert tone for this channel only. |
@@ -30,6 +30,36 @@ Each tab has **Settings**, **Copy** (messages to clipboard) and **Clear**
 A channel's name and PSK have to match the rest of the mesh or nothing decodes.
 If a frame arrives and fails to decrypt, the PHY settings are right and the key
 is wrong — see [[First Run]].
+
+### Keys, the way firmware does them
+
+The key rules are firmware's, not a simplification of them. This matters because
+a channel configured any of these ways is on the air and perfectly readable by
+real nodes, so a monitor that refused them would simply be deaf to traffic that
+is really there.
+
+- **A secondary with no key of its own borrows the primary's.** The borrowed key
+  feeds the channel *hash* too, so such a channel is not merely undecodable
+  without this — it cannot be matched to an incoming packet at all.
+- **A short PSK is zero-padded** up to the next AES key size, rather than being
+  refused.
+- **An empty PSK means plaintext.** Encrypting with a zero-length key is a no-op
+  in firmware, so those frames carry the message in the clear and MeshRF reads
+  them as such.
+- **One-byte shorthands work outside the documented 0–10 range.** A one-byte
+  value expands to the published default key with its last byte bumped, which
+  looks like a private channel and is not one — the PSK box says so.
+- **A bare 32- or 64-character hex key is read as hex**, not as the base64 it
+  also happens to be well-formed as.
+- **Keys longer than 32 bytes are refused**, because no node can carry one.
+
+### Disabled channels
+
+The **Disabled** role is real, and matches firmware: a disabled channel reports
+no key and no hash. Nothing decodes on it, nothing sends on it, it drops out of
+the channel picker and out of channel-by-name lookups (including a script's
+`channel:`), its tab reads `(off)`, and its settings show
+`disabled — matches no traffic` where the hash byte would be.
 
 ## Direct messages
 
@@ -129,7 +159,7 @@ The **My Node** row broadcasts one-shot payloads on the primary channel:
 | --- | --- |
 | **Node info** | Your NODEINFO — names, hardware, public key. |
 | **Position** | Your POSITION payload. |
-| **Device metrics** | Battery, voltage, channel utilization, TX airtime. |
+| **Device metrics** | Battery, voltage, channel utilization, TX airtime and uptime — see [[Nodes and Telemetry]] for where those numbers come from. |
 | **Env telemetry** | Fetches weather for your home location, then broadcasts environment metrics. |
 | **AQ telemetry** | Fetches PM2.5/PM10 from the Open-Meteo air quality API, then broadcasts air-quality metrics. |
 | **Status** | Your NODE_STATUS_APP text. |
