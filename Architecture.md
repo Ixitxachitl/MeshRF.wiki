@@ -96,6 +96,13 @@ That fork's **only** addition to upstream is a set of game/leaderboard messages.
 Every other field MeshRF uses — geofence, ATAK, and the rest — is upstream
 official Meshtastic.
 
+A few enums are mirrored into `MeshRF.Core` as hand-maintained tables rather than
+generated — hardware models, regions and LoRa presets — because they drive
+pickers and frequency maths that want to be plain C# data. Tests parse the
+`.proto` and diff it against each table, so a submodule bump that adds a model or
+renumbers a region fails the build instead of quietly reporting `UNKNOWN_144`.
+See [[Building from Source]].
+
 ## The scripting engine
 
 Deliberately not a scripting language. `MeshRF.Core/Scripting` implements a

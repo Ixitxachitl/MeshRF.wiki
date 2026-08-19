@@ -64,6 +64,22 @@ To pull the latest protobuf schemas later:
 git submodule update --remote -- third_party/meshtastic_protobufs
 ```
 
+**Run the tests after a bump.** A few tables in `MeshRF.Core` mirror protobuf
+enums by hand rather than being generated from them, so a submodule that gains,
+renames or renumbers an entry leaves them behind. Three tests exist to catch
+exactly that, each parsing the `.proto` and diffing it against the table:
+
+| Test | Guards |
+| --- | --- |
+| `HardwareModelsSyncTests` | `HardwareModels.cs` vs `HardwareModel` in `mesh.proto` |
+| `RegionSyncTests` | `Region` vs `config.proto` |
+| `LoraPresetSyncTests` | `LoraPreset` vs `config.proto` |
+
+A failure names the ids and names that differ, and the fix is to add the missing
+row to the table by hand. Nothing else notices the drift: an unknown hardware
+model just shows up as `UNKNOWN_144` in the Nodes table, which reads as a node
+misbehaving rather than as MeshRF being out of date.
+
 ## Quick start (VS Code)
 
 From a fresh clone, run the task **Build & Run**. The chain initializes
