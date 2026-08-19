@@ -96,12 +96,17 @@ That fork's **only** addition to upstream is a set of game/leaderboard messages.
 Every other field MeshRF uses — geofence, ATAK, and the rest — is upstream
 official Meshtastic.
 
-A few enums are mirrored into `MeshRF.Core` as hand-maintained tables rather than
-generated — hardware models, regions and LoRa presets — because they drive
-pickers and frequency maths that want to be plain C# data. Tests parse the
-`.proto` and diff it against each table, so a submodule bump that adds a model or
-renumbers a region fails the build instead of quietly reporting `UNKNOWN_144`.
-See [[Building from Source]].
+The schemas are compiled by `Grpc.Tools` at build time, so everything under
+`Meshtastic.Protobufs` follows the submodule without anyone touching it — and
+where MeshRF wants a protobuf enum as plain C#, it reads it back out of the
+generated type rather than keeping a copy. Hardware model names come from the
+generated enum's `OriginalName` attributes for exactly that reason.
+
+`Region` and `LoraPreset` are the exception, and are declared by hand. What the
+radio needs from them is band edges, channel spacing, padding profiles and
+SF/BW/CR — firmware C++ constants that no `.proto` carries, so there is nothing
+to generate from. Their names and numbers are still checked against the schema by
+tests. See [[Building from Source]].
 
 ## The scripting engine
 

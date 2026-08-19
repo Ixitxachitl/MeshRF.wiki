@@ -64,21 +64,22 @@ To pull the latest protobuf schemas later:
 git submodule update --remote -- third_party/meshtastic_protobufs
 ```
 
-**Run the tests after a bump.** A few tables in `MeshRF.Core` mirror protobuf
-enums by hand rather than being generated from them, so a submodule that gains,
-renames or renumbers an entry leaves them behind. Three tests exist to catch
-exactly that, each parsing the `.proto` and diffing it against the table:
+**Run the tests after a bump.** The schemas themselves are compiled — `Grpc.Tools`
+runs protoc over every `.proto` in the submodule, so `Meshtastic.Protobufs.*` is
+generated and follows a bump on its own. Two tables in `MeshRF.Core` do not:
+`Region` and `LoraPreset` are declared by hand, because what MeshRF needs from
+them is band edges, channel spacing and SF/BW/CR — firmware C++ constants that
+appear in no `.proto` at all. Only their names and numbers can be checked against
+the schema, and `RegionSyncTests` and `LoraPresetSyncTests` do that by parsing
+`config.proto` and diffing.
 
-| Test | Guards |
-| --- | --- |
-| `HardwareModelsSyncTests` | `HardwareModels.cs` vs `HardwareModel` in `mesh.proto` |
-| `RegionSyncTests` | `Region` vs `config.proto` |
-| `LoraPresetSyncTests` | `LoraPreset` vs `config.proto` |
-
-A failure names the ids and names that differ, and the fix is to add the missing
-row to the table by hand. Nothing else notices the drift: an unknown hardware
-model just shows up as `UNKNOWN_144` in the Nodes table, which reads as a node
-misbehaving rather than as MeshRF being out of date.
+`HardwareModelsSyncTests` looks similar and is doing something else. Hardware
+models used to be a hand-written table too, until a bump added one and the copy
+sat a version behind — every node reporting it read as `UNKNOWN_144` in the
+Nodes table, which looks like somebody else's node misbehaving rather than like
+MeshRF being out of date. `HardwareModels` now derives its list from the
+generated enum's `OriginalName` attributes, and the test checks the derivation
+against the `.proto` as text.
 
 ## Quick start (VS Code)
 
