@@ -33,6 +33,7 @@ block to act on anything the trigger matched.
 | --- | --- |
 | `scope: direct` | Only direct messages. Also `channel`, `any`, and `primary` for the primary channel whatever it is named. |
 | `channel: [LongFast]` | Only these channels. One name or a list. |
+| `not_channel: [Test]` | Every channel **except** these. One name or a list. |
 | `from: ["!a1b2c3d4"]` | Only these senders. |
 | `not_from: ["!deadbeef"]` | Never these senders. |
 | `snr_above: -12` | Only packets heard at better than this signal-to-noise ratio, in dB. |
@@ -40,6 +41,28 @@ block to act on anything the trigger matched.
 | `between: "08:00-22:00"` | Only inside this local-time window. A window may wrap past midnight. |
 | `favorite: true` | Only senders marked favourite in the Nodes table. |
 | `has_key: true` | Only senders whose public key is known, so a reply can be PKC-sealed. |
+
+### The `not_` conditions and things they cannot see
+
+`not_from:` and `not_channel:` hold when there is nothing to compare against,
+rather than refusing. A timer trigger has no sender, so it is not from the
+excluded node; a direct message arrives on no channel at all, so it is not on
+the excluded channel. That is what keeps each the inverse of its positive
+counterpart — `channel:` never matches a DM either, and if `not_channel:`
+refused one too, no pair of them would cover it.
+
+If you want "every channel except Test, and no DMs", say so with both:
+
+```yaml
+condition:
+  - scope: channel
+  - not_channel: [Test]
+```
+
+Note that `primary` names a channel by **role** only where a destination is
+chosen (`send:`, `waypoint:`). A condition matches the name a message arrived
+on, so `scope: primary` — not `channel: primary` — is how you ask about the
+role.
 
 ## Actions — what to do
 
