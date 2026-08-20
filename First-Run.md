@@ -81,10 +81,18 @@ the PHY is right and the key is wrong — which is real progress.
 **My Node → Configure** opens the identity window. Nothing below is required to
 receive, but all of it matters before you transmit.
 
-- **Node ID** — `!a1b2c3d4`, `0xA1B2C3D4` or decimal. **Random** generates one;
-  **From Key** derives it from your public key the way firmware does. The MAC
-  address is derived from the ID (`02:00` + the last four bytes) and is not
-  separately editable.
+- **Node ID** — read-only. It is derived from your public key exactly as
+  Meshtastic derives it, so the identity chain runs private key → public key →
+  node ID with each step a pure function of the one before. **Generate** on the
+  key row is how you change it; doing so gives you a different identity on the
+  mesh. The MAC address follows the ID (`02:00` + the last four bytes).
+
+  This is the state the Nodes table calls the strong case: a node whose number
+  hashes back to its own key. It used to be typeable, which made the mismatch —
+  the red dot beside 🔑 — something you could put yourself into. If you are
+  upgrading and your stored number did not match your key, MeshRF adopts the
+  derived one on the next start and says so in the log; nodes that knew the old
+  number will see a new node.
 - **Long name** / **Short name** — as they appear to everyone else.
 - **Role** — with the rebroadcast defaults that role implies.
 - **Public / private key** — X25519. **Generate** makes a fresh pair. The public
