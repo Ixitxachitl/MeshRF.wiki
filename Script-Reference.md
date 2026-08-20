@@ -33,6 +33,7 @@ block to act on anything the trigger matched.
 | --- | --- |
 | `scope: direct` | Only direct messages. Also `channel`, `any`, and `primary` for the primary channel whatever it is named. |
 | `channel: [LongFast]` | Only these channels. One name or a list. |
+| `channel: "{primary}"` | The primary **by role**, whatever it is called. A list may mix the two: `["{primary}", Alerts]`. |
 | `not_channel: [Test]` | Every channel **except** these. One name or a list. |
 | `from: ["!a1b2c3d4"]` | Only these senders. |
 | `not_from: ["!deadbeef"]` | Never these senders. |
@@ -59,11 +60,26 @@ condition:
   - not_channel: [Test]
 ```
 
-Note that `{primary}` names a channel by **role** only where a destination is
-chosen (`send:`, `waypoint:`). A condition matches the name a message arrived
-on, so `scope: primary` — not a `channel:` — is how you ask about the role. The
-editor's suggestion list knows the difference and only offers `{primary}` where
-it means something.
+### `channel: "{primary}"` and `scope: primary`
+
+`{primary}` means the primary by role everywhere it can appear — where a
+destination is chosen (`send:`, `waypoint:`, a sync) and in a condition alike.
+Against a single entry, `channel: "{primary}"` is `scope: primary` with one
+difference:
+
+| | `scope: primary` | `channel: "{primary}"` |
+| --- | --- | --- |
+| Broadcast on the primary | matches | matches |
+| Any PKC direct message | no | no |
+| **Legacy direct message sent on the primary** | **no** | **matches** |
+
+A legacy (non-PKC) DM is encrypted with a channel key, so it carries that
+channel's name. `channel:` matches it exactly as `channel: [LongFast]` would;
+`scope: primary` excludes every direct message on purpose.
+
+Reach for `scope: primary` when you mean "a broadcast everyone sees". Reach for
+`channel:` when you want a set — `["{primary}", Alerts]` is not expressible
+with `scope:` at all.
 
 ## Actions — what to do
 
