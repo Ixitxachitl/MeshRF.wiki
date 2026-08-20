@@ -71,6 +71,28 @@ in the waypoint panel.
 | **Lock to me** | Sets `Waypoint.locked_to` to your node number, so compliant clients refuse edits and deletes from other nodes. |
 | **Set expiration** | When the waypoint lapses. Without one it stays on everyone's map until cleared by hand. |
 
+### Who holds the lock
+
+The waypoint list has a **lock column** saying whose marker each one is:
+
+| | |
+| --- | --- |
+| 🔒 green dot | Locked to this node. Yours to edit, and deleting it retires it on the mesh. |
+| 🔒 red dot | Locked to another node. |
+| *(nothing)* | Unlocked — anyone may edit it. |
+
+A lock belongs to whoever placed the marker, and firmware only honours a change
+from that node. So one locked elsewhere **cannot be edited here** — MeshRF
+refuses up front and names the holder, rather than opening a dialog whose result
+would be ignored on the air.
+
+It can still be **deleted**, but only from this node's own list. Nothing is
+broadcast, because an expiry from a node that does not hold the lock is ignored
+anyway: the marker stays on the owner's map and on everyone else's. The status
+line says so when it happens.
+
+Sorting the column groups the unlocked markers apart from the locked ones.
+
 ### Geofences
 
 A waypoint can carry a fence, and receivers crossing it can be alerted.
