@@ -59,10 +59,11 @@ condition:
   - not_channel: [Test]
 ```
 
-Note that `primary` names a channel by **role** only where a destination is
+Note that `{primary}` names a channel by **role** only where a destination is
 chosen (`send:`, `waypoint:`). A condition matches the name a message arrived
-on, so `scope: primary` — not `channel: primary` — is how you ask about the
-role.
+on, so `scope: primary` — not a `channel:` — is how you ask about the role. The
+editor's suggestion list knows the difference and only offers `{primary}` where
+it means something.
 
 ## Actions — what to do
 
@@ -76,7 +77,7 @@ Actions run top to bottom.
 | `send:` | Send somewhere specific. Takes the indented keys below. |
 | `  to: "{from.id}"` | Destination node. A node id, or a placeholder that becomes one. |
 | `  channel: LongFast` | Destination channel instead of a node. Use one of `to:`/`channel:`, not both. |
-| `  channel: primary` | The primary **by role**. On a mesh running a default preset the primary has no name of its own, so this is the only way to name it. |
+| `  channel: "{primary}"` | The primary **by role**. On a mesh running a default preset the primary has no name of its own, so this is the only way to name it. Braces, so it can never be confused with a channel actually called "primary" — a bare word in a `channel:` is always a name. |
 | `  text: "…"` | The message body. **Required.** |
 | `  reply_link: true` | Thread the message under the one that triggered it. |
 | `react: 👍` | Emoji tapback on the triggering message. |
@@ -102,6 +103,9 @@ action:
 Naming neither means the primary. A `channel:` that matches no configured
 channel — or one whose role is **Disabled** — falls back to the primary and says
 so in the log.
+
+Writing the old bare `channel: primary` still parses, and now warns: it names a
+channel called "primary", which on most meshes is nothing at all.
 
 ### Protocol
 
@@ -172,7 +176,7 @@ action:
 | `  expires: 1h` | How long it lasts. Without one it stays on everyone's map until cleared by hand, and the editor warns. |
 | `  notify_on_enter: true` | Alert receivers crossing into the fence. Needs a radius. Also `notify_on_exit`. |
 | `  to: "{from.id}"` | Address the marker to one node instead of broadcasting it. A node id, or a placeholder that becomes one. |
-| `  channel: LongFast` | Channel to broadcast on. Use one of `to:`/`channel:`, not both. Defaults to the primary; `channel: primary` says so out loud. |
+| `  channel: LongFast` | Channel to broadcast on. Use one of `to:`/`channel:`, not both. Defaults to the primary; `channel: "{primary}"` says so out loud. |
 | `  lock_to_me: false` | Let others edit the marker. **On** by default, so a script's markers cannot be rewritten. |
 
 A marker addressed to a node still travels under the primary channel's key. The
