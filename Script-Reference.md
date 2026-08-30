@@ -96,6 +96,7 @@ Actions run top to bottom.
 | `  channel: "{primary}"` | The primary **by role**. On a mesh running a default preset the primary has no name of its own, so this is the only way to name it. Braces, so it can never be confused with a channel actually called "primary" — a bare word in a `channel:` is always a name. |
 | `  text: "…"` | The message body. **Required.** |
 | `  reply_link: true` | Thread the message under the one that triggered it. |
+| `  hops: 0` | Hop limit for this one message, 0–7, instead of the app-wide setting. `0` reaches direct neighbours only and is never relayed. |
 | `react: 👍` | Emoji tapback on the triggering message. |
 
 #### Answering somewhere other than where it came from
@@ -122,6 +123,31 @@ so in the log.
 
 Writing the old bare `channel: primary` still parses, and now warns: it names a
 channel called "primary", which on most meshes is nothing at all.
+
+#### How far a message goes
+
+A `send:` or a `waypoint:` travels at the hop limit set under **My Node**, the
+same one the compose box uses. `hops:` gives one message its own, 0 to 7:
+
+```yaml
+action:
+  - send:
+      to: "{from.id}"
+      text: "heard you at {snr} dB"
+      hops: 0
+```
+
+`hops: 0` is the cheapest thing MeshRF can transmit. No node repeats it, so it
+costs one airtime slot rather than one per relay in range — the right answer for
+a signal report, an acknowledgement, or anything else that only means something
+to whoever can already hear you. Raise it above the setting only for a message
+that genuinely has to cross the mesh; a relayed frame is spent from everyone's
+airtime, not yours.
+
+`reply:` does not take the key. It is a bare scalar with nowhere to hang one, so
+a reply that needs its own reach is a `send:` with `reply_link: true` — which
+answers the same conversation. Writing `hops:` under a `reply:` says so rather
+than simply refusing.
 
 ### Protocol
 
@@ -194,6 +220,7 @@ action:
 | `  to: "{from.id}"` | Address the marker to one node instead of broadcasting it. A node id, or a placeholder that becomes one. |
 | `  channel: LongFast` | Channel to broadcast on. Use one of `to:`/`channel:`, not both. Defaults to the primary; `channel: "{primary}"` says so out loud. |
 | `  lock_to_me: false` | Let others edit the marker. **On** by default, so a script's markers cannot be rewritten. |
+| `  hops: 2` | Hop limit for the marker, 0–7, instead of the app-wide setting. A marker only means something to nodes near enough to act on it, so it is often worth fewer hops than the setting. |
 
 A marker addressed to a node still travels under the primary channel's key. The
 address only says who it is for, so it saves every other node drawing it rather

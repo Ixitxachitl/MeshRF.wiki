@@ -10,7 +10,7 @@ HackRF, or hands framed bytes to a CH341+SX1262 USB stick.
 That is the whole of it: a general-purpose radio and a computer, doing what a
 dedicated node does, with the signal visible at every stage.
 
-**Current release line: v2.1.5** — [Releases](https://github.com/Ixitxachitl/MeshRF/releases)
+**Current release line: v2.3.0** — [Releases](https://github.com/Ixitxachitl/MeshRF/releases)
 
 ---
 

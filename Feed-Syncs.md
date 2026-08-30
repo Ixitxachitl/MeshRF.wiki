@@ -33,6 +33,10 @@ sync:
   lon: lng
   within: 30mi
 
+  require:             # and only records that pass this
+    - value: "{item.data.is_prescribed}"
+      not_equals: true
+
   watch:               # resend only when one of these moves
     - data.acreage
     - data.containment
@@ -56,6 +60,8 @@ sync:
 | `active: is_active` | Path to the flag saying a record is still live. One that goes false is retired exactly like one that stops being returned. Omit if every record returned counts. |
 | `lat:` / `lon:` | Paths to the position within each record. |
 | `within: 30mi` | Only mirror records this close to home. Omit to mirror the lot. |
+| `require:` | Tests a record has to pass to be worth a marker, written like a script's `require:` — a `value:` over `{item.*}` and one comparison. Give a list for more than one; all have to hold. |
+| `timeout: 20s` | How long to wait for the feed. Default 10s, maximum 30s. |
 | `watch: [a, b]` | Paths whose changes are worth resending for. |
 | `watch: []` | Says the records never change. |
 | `waypoint:` | The marker. Same keys as a script's, minus `lat`/`lon` — those come from the paths above — and its `name` and `description` are templates over `{item.*}`. |
@@ -63,12 +69,25 @@ sync:
 | `  channel: Fires` | Which channel the markers go out on. Defaults to the primary; `channel: "{primary}"` says so out loud, which is the only way to name a primary that has no name of its own. Braces, so it cannot be confused with a channel called "primary". |
 | `  to: "!a1b2c3d4"` | Or address them to one node. A **literal** id only — a feed places its markers unprompted, so there is no message for a placeholder to come from. Use one of `to:`/`channel:`, not both. |
 | `  lock_to_me:` | **Off** by default here, unlike a script's waypoint. |
+| `  hops: 2` | Hop limit for the markers, 0–7, instead of the app-wide setting. A feed places far more frames than a script does, so the hops it does not need are the ones most worth not spending. |
 
 A feed worth mirroring at all is usually worth its own channel: a busy source
 puts a lot of markers on everyone's map, and a channel people opt into is
 kinder than the one the whole mesh shares. A `channel:` naming nothing that
 exists falls back to the primary and says so in the log, which is not what you
 want discovering during a storm.
+
+## Narrowing a feed with `require:`
+
+A feed is one publisher's idea of one list, and its idea is rarely exactly a map
+layer. Watch Duty files prescribed burns as wildfires, which is right for a feed
+and wrong for a marker that means "fire near you", and the endpoint ignores any
+query parameter that might have said so.
+
+Failing a `require:` counts as **gone**, not as unseen. A record that stops
+qualifying has its marker retired by the same pass that retires one the feed has
+dropped, and one that starts qualifying is placed. So a fire reclassified as a
+burn clears itself off everyone's map without waiting for the feed to forget it.
 
 ## Getting `watch:` right
 

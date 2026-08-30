@@ -42,6 +42,17 @@ A **tile provider** picker selects the basemap. Tiles are fetched from the
 provider you choose, so the map needs network access; nodes and waypoints
 themselves are local and render without it.
 
+| Provider | |
+| --- | --- |
+| **Dark** | OpenStreetMap's own tiles recoloured — inverted, hue rotated a half turn and desaturated. Inverting alone leaves water orange and parks magenta. Full detail at every zoom. |
+| **Dark (Vector)** | Drawn on your machine from OpenFreeMap geometry rather than downloaded as pictures, so it stays sharp instead of dissolving into pixels. Street names run along their street. The source stops at zoom 14; deeper zooms magnify the parent tile, so detail stops increasing but the drawing does not blur. |
+| **Light** | OpenStreetMap, unmodified. |
+| **Street** | Esri World Street Map. |
+| **Satellite** | Esri World Imagery. |
+
+None of them need a key or an account. Tiles are cached on disk and the cache is
+capped at 256 MB, trimmed oldest-first when it grows past that.
+
 ### Location history
 
 Recorded position history can be drawn on the map, so a node that moves leaves a

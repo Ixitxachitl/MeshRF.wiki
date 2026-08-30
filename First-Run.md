@@ -102,7 +102,12 @@ receive, but all of it matters before you transmit.
 - **Firmware** — the self-reported version and edition, defaulting to `2.8.0` /
   `VANILLA`. MeshRF isn't real firmware; this is the compatibility baseline it
   presents.
-- **Hop limit** — 1–7. Meshtastic's default is 3.
+- **Hop limit** — 0–7, the same range the official apps offer; Meshtastic's
+  default is 3. At 0 nothing this node sends is ever repeated, so it reaches
+  direct neighbours only. A reply to a directed request is sized from that
+  request instead — the hops it actually took, plus a small margin — so a
+  neighbour's question does not cost the whole mesh a reply. A script can set
+  its own per message; see [[Script Reference]].
 - **Location source** — a fixed manual home location (latitude, longitude,
   optional altitude), or an auto-detected USB serial GPS with optional COM-port
   and baud overrides. You can also set home by picking a point on the map.

@@ -16,10 +16,14 @@ so no SDK or runtime install is needed to *run* MeshRF.
 | Windows x64 | `MeshRF-v<version>-win-x64.zip` |
 | Linux x64 | `MeshRF-v<version>-linux-x64.tar.gz` |
 | macOS Apple silicon | `MeshRF-v<version>-osx-arm64.zip` |
-| macOS Intel | `MeshRF-v<version>-osx-x64.zip` |
 
 Each bundle contains the app, the native bridge library, `LICENSE`, `README.md`,
 and on Linux a `.desktop` entry and icon.
+
+There is no Intel Mac download. CI builds macOS on Apple silicon runners, so the
+only published macOS archive is `osx-arm64` — an Intel Mac needs a build from
+source, which the release script handles (it picks the `osx-x64` runtime and the
+`macos-x64` CMake preset automatically). See [[Building from Source]].
 
 Windows is the most exercised platform. Linux and macOS builds come off CI and
 have had far less time on real radio hardware — they build and run, but expect
