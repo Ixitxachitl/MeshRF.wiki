@@ -23,6 +23,35 @@ Any one trigger firing runs the script.
 | `reaction: 👍` | An emoji tapback lands on one of your messages. Use `any` for any emoji. |
 | `every: 4h` | Fires on a fixed interval. Minimum 1m. |
 | `at: "08:00"` | Fires once a day at this local time. |
+| `quick_send: Ping` | Adds a button labelled Ping to the **Quick send** bar. The script runs when you press it. |
+| `  to: ask` | Option on a `quick_send:` trigger. Where the button sends: `ask` to be prompted like the built-in quick sends (the default), or a channel name or node id to go straight there. |
+
+### Running a script yourself
+
+Every other trigger waits for something to arrive. `quick_send:` is the one you
+fire, and the label is also how the press finds the script — a button runs only
+the scripts that asked for it by that name. Two scripts may share a label; one
+button appears and pressing it runs both.
+
+A press has a **destination but no sender**, which splits the conditions in two.
+`scope:` and `channel:` read the destination and behave as usual. The conditions
+that ask who sent it — `from:`, `snr_above:`, `hops_below:`, `favorite:`,
+`has_key:` — can never hold, so a script using one will never fire from a
+button. Firing anyway would mean transmitting as though somebody had asked.
+
+Inside the actions, a `send:` naming neither `to:` nor `channel:` goes wherever
+the button was pointed. `reply:` does too, since the destination is the only
+thing there is to answer.
+
+```yaml
+trigger:
+  - quick_send: Ping
+    to: ask
+
+action:
+  - send:
+      text: "!ping"
+```
 
 ## Conditions — what has to be true
 
@@ -188,13 +217,14 @@ than simply refusing.
 | `delay: 30s` | Wait before the next action. Maximum 1h. |
 | `log: "text"` | Write a line to the MeshRF log. Transmits nothing — useful while testing. |
 | `ring: default` | Sound the ringtone on this machine. Transmits nothing, so it does not count against the airtime budget. |
-| `ring: "chirp:d=32,o=5,b=160:c,e,g"` | A bare scalar is the tune, as RTTTL. `default` means the message tone configured in **Sounds**. |
+| `ring: "chirp:d=32,o=5,b=160:c,e,g"` | A bare scalar is the tune, as RTTTL. `default` means the message tone configured under **Notifications**. |
 | `  tune: "…"` | Indented form. Optional — omit, or say `default`, for the configured message tone. |
 | `  volume: 40` | Optional, 0-100. Omit for the configured volume. |
 
-`ring:` never sounds while the **Sounds** mode is **Off**. Tune and volume are
-preferences a script may override; Off is a decision the operator made, and a
-script does not get to overrule it.
+`ring:` follows the **message tone's** duration and never sounds while that is
+set to **Off** — the geofence and alert bell durations are separate and do not
+affect it. Tune and volume are preferences a script may override; Off is a
+decision the operator made, and a script does not get to overrule it.
 
 ```yaml
 action:

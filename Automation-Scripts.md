@@ -95,6 +95,7 @@ real answer is most of the point — but skips `POST` and `PUT`.
 | Script | Needs | What it does |
 | --- | --- | --- |
 | `ping.yaml` | nothing | Answers `!ping` with a signal report. |
+| `quick-ping.yaml` | nothing | Adds a **Ping** button to the Quick send bar that sends `!ping` wherever you point it. |
 | `test-hops.yaml` | a channel named Test | Answers anything saying "test" there with a keycap emoji for the hop count. |
 | `sos.yaml` | one node id | Relays `!sos` to an operator by DM, with a marker at the sender's last position, wherever the call came from. |
 | `ask-chatgpt.yaml` | OpenAI key | Answers `!ask <question>` from the chat completions API. |

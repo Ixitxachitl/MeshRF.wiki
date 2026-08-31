@@ -127,29 +127,49 @@ confirmed it.
 
 ## Notifications
 
-RTTTL ringtones, in the same format Meshtastic firmware uses.
-
-On the **Sounds** toolbar row:
-
-- **Mode** — how long an alert plays: Off, once, or 5/10/30 seconds. **Off
-  silences everything**, including a script's `ring:` action.
-- **Volume** — 0-100%, shared by every alert.
-- **Tones…** — opens the Sounds dialog.
-- **Preview** — plays the message tone.
-
-The **Sounds** dialog holds the two tunes, which share the mode and volume
-above:
+RTTTL ringtones, in the same format Meshtastic firmware uses. The
+**Notifications** button, beside the other settings buttons on the My Node bar,
+opens them.
 
 | Tune | |
 | --- | --- |
 | **Message tone** | A direct message, or unmuted channel traffic. Defaults to the stock Meshtastic ringtone. |
 | **Geofence tone** | A node entering or leaving a waypoint's geofence. Defaults to a short chime, `chirp:d=32,o=5,b=160:c,e,g`, so a crossing reads differently from someone talking to you. |
+| **Alert bell tone** | A message carrying Meshtastic's alert bell — the sender saying this one matters. Defaults to a struck-bell pattern, `bell:d=16,o=7,b=180:c,p,c,4p,c,p,c`. |
 
-Each has its own **Test** button, and **Restore defaults** puts both tunes back
-without touching mode or volume.
+Each tune has its own **duration**: Off, play once, or 5/10/30 seconds. They are
+separate settings on purpose — silencing geofence crossings has to leave
+messages audible. Setting the **message tone** to Off also silences a script's
+`ring:` action, which follows it.
+
+**Volume** is shared by all three: how loud alerts are is one decision, how long
+each kind goes on for is three.
+
+Each tune has a **Test** button, and **Restore defaults** puts all three back
+without touching the durations or the volume.
 
 Mute per channel (channel Settings) or per conversation (**Mute Ringtone** in
 the DM tab); both also suppress geofence chimes for that channel or node.
+
+### Alert bells
+
+Meshtastic marks an urgent message with `ASCII_BELL` (0x07) in the message text
+itself, not with a flag on the packet. Firmware's external notification module
+scans for it and sounds the buzzer or vibrates for that message alone, when its
+`alert_bell` options are on.
+
+The 🔔 button beside the compose box adds one. It inserts the bell **emoji**
+into what you are typing, and the control character is added when the message is
+sent — the character is non-printing, so carrying it in the text box would show
+you a placeholder box beside your bell. The rule is the visible one: **a bell
+shown is a bell sent**. That also means a 🔔 typed from the emoji picker becomes
+an alert, so use a different glyph if you want a decorative bell.
+
+An incoming alert is marked with 🔔 in the message's header line, and the
+control character is stripped before the text is drawn. The marker matters most
+for messages from other clients, which send the character alone — with nothing
+visible in the body, an alert would otherwise be indistinguishable from any
+other message.
 
 ## Control and management packets
 
