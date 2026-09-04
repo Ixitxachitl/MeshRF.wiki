@@ -11,6 +11,13 @@ confident shape.
 Nothing needs a key or an account. Elevation comes from Terrarium tiles on AWS
 Open Data, buildings from OpenStreetMap through Overpass, both cached on disk.
 
+The propagation model behind all of it is
+[MeshLab RF](https://github.com/HarukiToreda/MeshLab-RF) by
+[Haruki Toreda](https://github.com/HarukiToreda), used under the MIT licence.
+MeshLab RF is a simulator that goes out and collects measurements; MeshRF is a
+client that already has them, so the model is the same and what it is fed is
+not. If you want to plan without a radio in the room, use MeshLab RF.
+
 ---
 
 ## Where the controls are
@@ -166,6 +173,20 @@ Two other things to know: the log records no modem settings, so fit under the
 same preset you recorded on; and each peer's distance uses the position it
 reported, which may be stale or deliberately coarsened.
 
+### Moving a survey between machines
+
+Driving usually means a laptop, and the fit is usually read back at the station
+the survey was collected for. **Import…**, **Export…** and **Clear** beside the
+source picker move the log between the two.
+
+Import merges rather than replaces, so several drives accumulate — which is
+what the fit wants, since each one adds range spread the last did not have. A
+reading is the same reading when it is the same node at the same instant, so
+importing the same file twice adds nothing the second time and says so.
+
+The file is a plain CSV and copying it by hand works just as well; the buttons
+only save you finding the data directory.
+
 ## Buildings
 
 With **◫** on, a path is charged a flat cost for each footprint it enters plus a
@@ -209,6 +230,15 @@ which:
 The one number on the map that was measured rather than modelled is the dashed
 "heard direct" circle. When a prediction and that circle disagree by an order of
 magnitude, the circle is right.
+
+---
+
+## Credit
+
+The diffraction, Fresnel, link-budget and building-attenuation models here are
+[MeshLab RF](https://github.com/HarukiToreda/MeshLab-RF)'s, by
+[Haruki Toreda](https://github.com/HarukiToreda), MIT licensed. The 10.8 dB per
+wall and 0.3 dB per 100 m indoors are its field figures, not ours.
 
 ---
 
