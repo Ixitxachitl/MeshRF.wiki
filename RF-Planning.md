@@ -86,6 +86,28 @@ model describes your neighbours, over 12 dB it does not. Untick any row whose
 residual sits well outside the rest — a fuzzed position, a directional antenna,
 a node that is actually mobile — and the fit updates immediately.
 
+### Which neighbours count as direct
+
+Meshtastic reports `hops_away` from the *last* packet, and overwrites it every
+time. Under flood routing you often hear a node directly and then hear a relay
+rebroadcast the same packet seconds later; the relayed copy is discarded as a
+duplicate, but not before it has moved that node to one hop. A direct neighbour
+whose path faded for a single transmission then reads as relayed and drops out
+of the fit.
+
+The nodes that happens to are the far, weak, intermittent ones — exactly the
+samples the fit most needs — so losing them drags the exponent shallow.
+
+MeshRF therefore remembers the best path each node has actually been heard
+over, tied to the geometry it was heard at, and uses that instead. The Nodes
+table shows both: **`1 (0)`** means the last packet took one hop but this node
+has been heard direct from where both ends are now. The reading used is the one
+measured over *that* path, not the relayed one.
+
+Move either end more than 150 m and the memory is discarded — seven hops away
+means seven hops away until we hear otherwise from the new position — and it
+expires after a week if the node is never heard direct again.
+
 ### When it says the exponent was held at free space
 
 Two neighbours cannot measure a falloff, and neither can twenty that all sit at
@@ -96,6 +118,22 @@ a question about range, and asked anyway it draws a perfect circle.
 The cure is neighbours at a **spread of ranges** — at minimum a factor of two
 between nearest and furthest. If your mesh does not give you that, record a
 survey.
+
+### When it says the ranges are not ranges
+
+A third case, and the quiet one. If the readings get *stronger* with reported
+distance, no environment produces that — what it means is that the distances
+are invented: nodes sharing a site, or reporting positions too coarse to tell
+apart. The fit holds the exponent at free space and says so.
+
+This one is refused rather than merely flagged, because every other signal
+looks good. Points that are all really at one distance sit tightly on whatever
+line is drawn through them, so the RMS comes out low and the fit reads as
+excellent while the exponent is impossible. A model like that can no longer be
+applied at all.
+
+The offset is still measured and still useful — the level those neighbours were
+heard at is real. Only the falloff is unknowable from a single site.
 
 ## Coverage
 
