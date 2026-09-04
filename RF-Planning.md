@@ -1,0 +1,215 @@
+# RF Planning
+
+Terrain-aware link and coverage prediction, calibrated against what your radio
+has actually heard.
+
+Everything here works from real elevation and real building outlines, and
+everything here is checked against your own traffic rather than taken on faith.
+Where a prediction cannot be trusted the app says so instead of drawing a
+confident shape.
+
+Nothing needs a key or an account. Elevation comes from Terrarium tiles on AWS
+Open Data, buildings from OpenStreetMap through Overpass, both cached on disk.
+
+---
+
+## Where the controls are
+
+Three toggles join follow and cluster in the rail down the left of the map:
+
+| | |
+| --- | --- |
+| **≋** | **Coverage** — sweep the compass for how far this station reaches. |
+| **▒** | **Heatmap** — shade the swept field by the odds of a packet decoding. |
+| **◫** | **Buildings** — charge every prediction for the footprints it crosses. |
+
+Across the top of the map:
+
+| | |
+| --- | --- |
+| **Path loss…** | Fit a propagation model to your direct neighbours. |
+| **Horizon…** | The 360° skyline this antenna can see. |
+| **Record survey** | Log every directly-heard packet with your position. |
+
+A **link profile** is on each node's right-click menu, on the map and in the
+Nodes table.
+
+---
+
+## Link profile
+
+The terrain between you and one node, with the first Fresnel zone drawn around
+the sight line.
+
+The silhouette is real elevation; the sight line carries the earth's curvature
+at the usual 4/3 refraction allowance, so a path over the horizon reads as
+obstructed rather than as a clear link. Where terrain rises through the line,
+the fill turns red and the obstruction is charged as a single knife edge
+(ITU-R P.526).
+
+Read it from three figures:
+
+- **Path** — clear, grazing, or obstructed.
+- **Fresnel clearance** — as a fraction of the first zone. Anything under 0.6
+  starts costing you even when nothing crosses the sight line, and the figure
+  in brackets is how much clearance the path is short by.
+- **Tightest point** — where and how high the worst ground is. Worth checking:
+  a ridge two hundred metres away is one a taller mast beats, and one at twenty
+  kilometres is not.
+
+For a **direct neighbour** the measured SNR sits beside the predicted one. That
+gap is the whole point — it is the clutter the terrain model does not carry,
+and it is what the calibration is built from.
+
+## Path loss calibration
+
+Every direct neighbour becomes one measurement of how much loss its range had
+to account for, with terrain and buildings taken out first. A log-distance model
+is fitted through them:
+
+**L(d) = L(1 m) + 10·n·log₁₀(d) + c**
+
+**n**, the exponent, is the finding. Free space is 2; open ground sits a little
+above; suburban clutter reaches 3 to 4. **c**, the offset, is bookkeeping — the
+mesh never reports what a peer transmits at, so an error in that assumption
+lands here and leaves the exponent alone.
+
+The scatter matters as much as the numbers. Check **RMS** first: under 6 dB the
+model describes your neighbours, over 12 dB it does not. Untick any row whose
+residual sits well outside the rest — a fuzzed position, a directional antenna,
+a node that is actually mobile — and the fit updates immediately.
+
+### When it says the exponent was held at free space
+
+Two neighbours cannot measure a falloff, and neither can twenty that all sit at
+the same range. The fit says so rather than inventing a slope, and coverage will
+refuse to use it: a model that never measured how signal falls off cannot answer
+a question about range, and asked anyway it draws a perfect circle.
+
+The cure is neighbours at a **spread of ranges** — at minimum a factor of two
+between nearest and furthest. If your mesh does not give you that, record a
+survey.
+
+## Coverage
+
+A compass sweep from the station, walked outward along each bearing until the
+link stops closing.
+
+Reach along a bearing is where **contiguous** coverage ends — the first range
+that fails, not the furthest that happens to work. A hilltop past a blocked
+valley is a real place a packet reaches, but drawing it as part of one ring
+would claim everything nearer works too.
+
+With **Heatmap** on, the whole swept field is shaded by the odds of a packet
+decoding, reliable through marginal to fringe. That does show the islands, and
+the gradient either side of the boundary that a single edge cannot. With it off
+you get each bearing's verdict — clear, weakened or blocked — against the range
+the same radio gets over open ground.
+
+The **Coverage margin** picker appears while the layer is on. It is the headroom
+over the demodulator's floor that still counts as reach: 0 dB is the cliff edge
+where fading alone drops the link, 10 dB is somewhere a packet reliably gets
+through. It moves the ring a long way.
+
+The dashed circle is the furthest a node has actually been heard **direct**. It
+is the only measured thing on the map, and a prediction several times larger
+than it is a prediction to distrust.
+
+### Why the ring sometimes stops early
+
+A fitted model is evidence only over the ranges it was fitted across. The sweep
+stops at three times the furthest neighbour it was fitted to — one and a half
+if the exponent was never measured — and says so. That is a bound on the
+model, not on your radio.
+
+With no calibration at all the sweep spends free-space loss, which at LoRa
+sensitivity promises range nobody has, and the summary warns you.
+
+## Horizon
+
+The 360° skyline as seen from your antenna: compass across the width, elevation
+angle up the side, the dashed line horizontal.
+
+The silhouette is shaded by **how far away** the ground defining it is — pale
+and warm when close, dark and cool when distant, the way haze works in a
+photograph. Two ridges can subtend the same angle and mean entirely different
+things: a pale one at 800 m is beatable with a taller mast, a dark one at
+15 km is not.
+
+Nodes are plotted where they would appear against it. Green where the ground
+leaves a clear sight of them, red where a ridge is in the way. That is geometry
+only — a node in plain sight can still be out of range, and one just under the
+skyline may still be heard by diffraction — but it answers a question nothing
+else does: is this neighbour hidden by *one ridge*, or by distance.
+
+**Look out to** picks the radius. A near one resolves the ridge at the end of
+the street; a far one shows the hills behind it. Both are real skylines.
+
+## Survey recording
+
+The path-loss fit is starved of one thing: neighbours at a spread of ranges. A
+node list offers each peer once, at whatever range it happens to sit.
+
+A client with a GPS attached is already a survey instrument. Switch **Record
+survey** on and drive: every packet heard directly is written to
+`%APPDATA%\MeshRF\survey.csv` with your position at the time, and an afternoon
+measures the same neighbour at fifty ranges. Readings are then binned per peer
+per range and averaged, which also removes most of the fading that a
+single-packet reading carries.
+
+Pick **Survey** as the source in the Path loss window to fit from it.
+
+> **Your location source must be the USB GPS.** Set to Manual, every row records
+> the same coordinates and you get the same one-range problem with more rows.
+
+Two other things to know: the log records no modem settings, so fit under the
+same preset you recorded on; and each peer's distance uses the position it
+reported, which may be stale or deliberately coarsened.
+
+## Buildings
+
+With **◫** on, a path is charged a flat cost for each footprint it enters plus a
+rate for the distance travelled inside — by default 10.8 dB and 0.3 dB per
+100 m. Those are MeshLab RF's figures from a field survey of its own region, so
+treat them as a starting point the calibration is meant to correct rather than
+as constants.
+
+Footprints come from OpenStreetMap, so coverage depends on what people have
+mapped where you are. The status line says which of three things happened:
+buildings were charged for, none are mapped around here, or OpenStreetMap could
+not be reached. Rural areas are commonly the middle one.
+
+Off by default, because it puts the app on a shared public service.
+
+## Working from a point other than this station
+
+Right-click bare map for **Coverage from here**, **Horizon from here…** or
+**Link profile from here…**. That sets one chosen point, marked with a
+crosshair, and every tool works from it until you clear it — because siting a
+node means asking several questions about the same spot.
+
+A link profile needs two ends, so choosing a point settles only the near one;
+the node you pick next is the far end, and the point stays for the next.
+
+---
+
+## Reading it honestly
+
+Every model here is wrong in a knowable direction, and the app tries to say
+which:
+
+- **Terrain is a single knife edge.** Several ridges in a row are understated.
+- **Trees and fading are never modelled.** A clear path can still fail.
+- **Peer transmit power is assumed.** It lands in the calibration's offset.
+- **Positions may be fuzzed.** Meshtastic's position precision setting coarsens
+  what a node reports, and every distance inherits that.
+- **A single reading is one packet.** Fading moves it several decibels; only a
+  survey averages that away.
+
+The one number on the map that was measured rather than modelled is the dashed
+"heard direct" circle. When a prediction and that circle disagree by an order of
+magnitude, the circle is right.
+
+---
+
+See also: [[Map and Waypoints]], [[Nodes and Telemetry]].

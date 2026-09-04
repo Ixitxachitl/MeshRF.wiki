@@ -13,6 +13,7 @@
 - [[Channels and Messaging]]
 - [[Nodes and Telemetry]]
 - [[Map and Waypoints]]
+- [[RF Planning]]
 - [[Spectrum and Diagnostics]]
 - [[MQTT Bridge]]
 

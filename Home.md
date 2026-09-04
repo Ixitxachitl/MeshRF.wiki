@@ -10,7 +10,7 @@ HackRF, or hands framed bytes to a CH341+SX1262 USB stick.
 That is the whole of it: a general-purpose radio and a computer, doing what a
 dedicated node does, with the signal visible at every stage.
 
-**Current release line: v2.3.0** — [Releases](https://github.com/Ixitxachitl/MeshRF/releases)
+**Current release line: v2.5.0** — [Releases](https://github.com/Ixitxachitl/MeshRF/releases)
 
 ---
 
@@ -23,6 +23,7 @@ dedicated node does, with the signal visible at every stage.
 | Transmit at a useful power level | [[SX1262 USB Sticks]] |
 | Send and receive messages | [[Channels and Messaging]] |
 | Put nodes on a map | [[Map and Waypoints]] |
+| Work out what your station reaches, and where to put the next one | [[RF Planning]] |
 | Bridge the mesh to a broker | [[MQTT Bridge]] |
 | Make it answer messages by itself | [[Automation Scripts]] |
 | Build it from source | [[Building from Source]] |
@@ -46,6 +47,12 @@ relay routing. See [[Channels and Messaging]].
 environment metrics with history graphs, channel utilization and TX airtime,
 an OpenStreetMap view with clustering and location history, and a raw
 decoded-packet JSON feed with export. See [[Nodes and Telemetry]].
+
+**RF planning.** Terrain-aware link profiles, coverage sweeps and a 360° horizon
+from real elevation and OpenStreetMap building outlines, with a propagation model
+fitted to what this station has actually heard rather than assumed. Every tool
+works from a chosen point as readily as from home, so it answers where to put the
+next node as well as what the current one reaches. See [[RF Planning]].
 
 **Bridging and automation.** A full MQTT bridge mirroring firmware's module,
 including map reports and optional JSON publish/subscribe

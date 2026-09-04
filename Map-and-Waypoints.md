@@ -14,6 +14,12 @@ Controls along the top:
 | **⛶** | Fit all visible nodes. |
 | **◎** | Follow GPS / location — keeps the view centred as your position updates. |
 | **⁙** | Cluster overlapping nodes. On by default. |
+| **≋** | Coverage sweep — how far this station reaches. See [[RF Planning]]. |
+| **▒** | Shade the swept coverage field by the odds of a packet decoding. |
+| **◫** | Charge link predictions for the buildings a path crosses. |
+
+Across the top of the map are **Path loss…**, **Horizon…** and **Record
+survey**, which are covered in [[RF Planning]].
 
 Clustering and the large-node-count performance tuning matter once a mesh gets
 big: a few hundred markers at low zoom is otherwise a lot of overlapping pins.
@@ -48,10 +54,18 @@ themselves are local and render without it.
 | **Dark (Vector)** | Drawn on your machine from OpenFreeMap geometry rather than downloaded as pictures, so it stays sharp instead of dissolving into pixels. Street names run along their street. The source stops at zoom 14; deeper zooms magnify the parent tile, so detail stops increasing but the drawing does not blur. |
 | **Light** | OpenStreetMap, unmodified. |
 | **Street** | Esri World Street Map. |
+| **Topographic** | OpenTopoMap — contours and hillshading, which is the basemap the RF tools want under them. Published only to zoom 17, and the map stops there rather than asking for tiles that do not exist. |
 | **Satellite** | Esri World Imagery. |
+| **None** | No basemap at all. For working offline, and for reading an overlay without a map competing with it. |
 
 None of them need a key or an account. Tiles are cached on disk and the cache is
 capped at 256 MB, trimmed oldest-first when it grows past that.
+
+### Finding a place
+
+**Find a place** takes a town or an address and sends the map there. Press Enter
+to look it up; it uses OpenStreetMap's Nominatim, which asks that lookups happen
+on a keystroke rather than continuously, so it does not search as you type.
 
 ### Location history
 
