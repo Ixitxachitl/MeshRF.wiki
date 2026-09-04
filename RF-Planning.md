@@ -216,6 +216,20 @@ doubling the wait each time, so that a service asking to be left alone is left
 alone. Seeing the same message repeatedly does not mean it is failing
 repeatedly — it may mean nothing has been asked since.
 
+**How much ground is fetched.** Buildings are looked up within 2.5 km of the
+station or chosen point. That is measured rather than chosen: over Minneapolis
+a 6 km box returns 95 MB and takes two and a half minutes, while 2.5 km returns
+10 MB in twelve seconds. Payload grows faster than area, and a dense downtown
+is several times heavier again — a 6 km box over central San Francisco is
+simply shed.
+
+If even 2.5 km is too heavy where you are, MeshRF halves the box and asks
+again rather than giving up, and the status line then names the smaller
+distance the footprints actually cover. Buildings matter most near the antenna,
+where the Fresnel zone is tight and a wall genuinely blocks, so the ground
+given up is the ground that mattered least — past a couple of kilometres the
+path is terrain's story, not a building's.
+
 Off by default, because it puts the app on a shared public service.
 
 ## Working from a point other than this station
