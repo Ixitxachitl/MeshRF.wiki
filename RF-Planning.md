@@ -196,9 +196,25 @@ treat them as a starting point the calibration is meant to correct rather than
 as constants.
 
 Footprints come from OpenStreetMap, so coverage depends on what people have
-mapped where you are. The status line says which of three things happened:
-buildings were charged for, none are mapped around here, or OpenStreetMap could
-not be reached. Rural areas are commonly the middle one.
+mapped where you are. The status line says what happened: buildings were
+charged for, none are mapped around here, or the lookup did not happen — and in
+that last case, why. Rural areas are commonly the middle one.
+
+Overpass is a free shared service that allows each user only a couple of
+queries at a time, so a failed lookup is usually one of:
+
+| What you see | What it means |
+| --- | --- |
+| **rate-limiting this machine** | You have used your slots. Wait; the message quotes a time if the service gave one. |
+| **busy and shed the query** | Overpass is up but overloaded. Retry, or use a smaller radius — a wide sweep asks for a lot of polygons. |
+| **timed out** | The query ran past 90 seconds. A smaller radius asks for less. |
+| **could not be reached** | No answer at all. This one really is your network. |
+| **not retried yet** | An earlier failure is still in its cool-off, so nothing was asked this time. It says how long is left. |
+
+That last one matters: after a failure MeshRF waits before trying again,
+doubling the wait each time, so that a service asking to be left alone is left
+alone. Seeing the same message repeatedly does not mean it is failing
+repeatedly — it may mean nothing has been asked since.
 
 Off by default, because it puts the app on a shared public service.
 
@@ -210,18 +226,34 @@ crosshair, and every tool works from it until you clear it — because siting a
 node means asking several questions about the same spot.
 
 Right-click a node — on the map or in the Nodes table — for **Coverage from
-this node** and **Horizon from this node…**, which ask the same questions about
-where a node already is. Dropping a point on a marker by eye lands tens of
-metres out at most zooms, and on a ridge that is the difference between the
-near side and the far one.
+this node**, **Horizon from this node…** and **Link profile from this node…**,
+which ask the same questions about where a node already is. Dropping a point on
+a marker by eye lands tens of metres out at most zooms, and on a ridge that is
+the difference between the near side and the far one.
+
+A node's menu offers the profile in both directions, because a node can be
+either end of one. **Link profile to this node…** draws from wherever you are
+working — this station, or the chosen point — to the node you clicked. **Link
+profile from this node…** makes that node the near end and waits for you to
+pick the far one.
 
 There is only ever one chosen point, however it was set: picking a node
 replaces a point you dropped on bare ground, and dropping one on bare ground
 replaces a node. The question is always "from this spot" — only the way of
 naming the spot differs.
 
-A link profile needs two ends, so choosing a point settles only the near one;
-the node you pick next is the far end, and the point stays for the next.
+A link profile needs two ends, so choosing a point settles only the near one.
+The far end can be a node — pick one, from its marker or the grid — or another
+place entirely: right-click a second spot and choose **Link profile to here…**.
+That covers siting two nodes at once, where neither end exists yet and so
+neither can be picked from the node list.
+
+If the chosen point is the node or the spot you are right-clicking, the "to
+here"/"to this node" entry is greyed out — that would be a path from somewhere
+to itself.
+
+A profile to a place rather than a node shows no measured SNR, and says why:
+nothing transmits from a spot on the map, so that path is prediction only.
 
 > Sweeping from another node uses **your** antenna height, gain and modem
 > settings, not that node's — the mesh does not report them. Read it as "what
