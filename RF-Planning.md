@@ -209,8 +209,24 @@ Right-click bare map for **Coverage from here**, **Horizon from here…** or
 crosshair, and every tool works from it until you clear it — because siting a
 node means asking several questions about the same spot.
 
+Right-click a node — on the map or in the Nodes table — for **Coverage from
+this node** and **Horizon from this node…**, which ask the same questions about
+where a node already is. Dropping a point on a marker by eye lands tens of
+metres out at most zooms, and on a ridge that is the difference between the
+near side and the far one.
+
+There is only ever one chosen point, however it was set: picking a node
+replaces a point you dropped on bare ground, and dropping one on bare ground
+replaces a node. The question is always "from this spot" — only the way of
+naming the spot differs.
+
 A link profile needs two ends, so choosing a point settles only the near one;
 the node you pick next is the far end, and the point stays for the next.
+
+> Sweeping from another node uses **your** antenna height, gain and modem
+> settings, not that node's — the mesh does not report them. Read it as "what
+> would my station reach from over there", which is the siting question; it is
+> not a measurement of what that node actually reaches.
 
 ---
 
