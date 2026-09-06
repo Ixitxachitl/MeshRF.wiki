@@ -39,6 +39,7 @@ adds:
 | **Ignored nodes** | Show, hide or show only ignored nodes. |
 | **Favorites** | |
 | **Via MQTT** | |
+| **Heard on** | Which preset a node was last heard on. See [[Listening on Several Presets]]. |
 | **Heard within** | Minutes since last heard. |
 | **Max distance** | Needs a home location set in **My Node → Configure**. |
 | **Has temperature / humidity / pressure** | And the other telemetry fields — filter on presence. |

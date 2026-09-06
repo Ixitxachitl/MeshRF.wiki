@@ -22,6 +22,7 @@ dedicated node does, with the signal visible at every stage.
 | Know what hardware to buy | [[Radio Hardware]] |
 | Transmit at a useful power level | [[SX1262 USB Sticks]] |
 | Send and receive messages | [[Channels and Messaging]] |
+| Be on more than one preset's mesh at once | [[Listening on Several Presets]] |
 | Put nodes on a map | [[Map and Waypoints]] |
 | Work out what your station reaches, and where to put the next one | [[RF Planning]] |
 | Bridge the mesh to a broker | [[MQTT Bridge]] |
@@ -34,7 +35,9 @@ dedicated node does, with the signal visible at every stage.
 **Radio.** Runtime-selectable backend, with RX and TX chosen independently — an
 SDR receiver paired with a hardware transmitter is the intended setup. Software
 LoRa demod and mod with the Meshtastic presets, live spectrum and waterfall,
-packet-linked snapshots, and IQ capture. See [[Radio Hardware]] and
+packet-linked snapshots, and IQ capture. One capture can carry several presets
+at once, making the station a full node on each of those meshes. See
+[[Radio Hardware]], [[Listening on Several Presets]] and
 [[Spectrum and Diagnostics]].
 
 **Protocol.** Channel decode and decrypt with PSK handling, channel and direct

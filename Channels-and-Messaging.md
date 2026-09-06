@@ -25,7 +25,20 @@ Each tab has **Settings**, **Copy** (messages to clipboard) and **Clear**
 | **PSK** | **Default** for the well-known Meshtastic key; **Rnd 16** / **Rnd 32** to generate a private one. |
 | **Location sharing** | Whether positions go out on this channel. |
 | **Mute ringtone** | Suppress the incoming alert tone for this channel only. |
-| **MQTT** | **Uplink** and **Downlink**, per channel. See [[MQTT Bridge]]. |
+| **MQTT** | **Uplink** and **Downlink**, per channel. See [[MQTT Bridge]]. Hidden on a preset's own list, which never reaches the broker. |
+| **Listened on** | Which list this channel is in — the primary, or a preset being listened for beside it. |
+
+### One list per preset
+
+A channel is a name and a key **on a particular mesh**, so when the receiver is
+listening on several presets each one has a channel list of its own, seeded with
+that preset's default channel. Decrypt tries the arriving listener's list and
+only that list, and a message sent from a tab goes out on the preset that owns
+it. Tabs on a secondary preset's list are marked with it — `LongFast ★ ·
+LongFast` — and `+` adds to whichever list you are looking at.
+
+With the feature off there is one list, exactly as before. See
+[[Listening on Several Presets]].
 
 A channel's name and PSK have to match the rest of the mesh or nothing decodes.
 If a frame arrives and fails to decrypt, the PHY settings are right and the key

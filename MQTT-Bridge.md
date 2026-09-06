@@ -67,6 +67,12 @@ MeshRF applies the same rules firmware does, independent of SNR:
 Self-originated packets are uplinked the same as received ones. A gateway that
 hid its own traffic would be a confusing gateway.
 
+**The bridge is the primary's alone.** When the receiver is listening on several
+presets, packets heard on the others are not uplinked, and downlinked packets go
+out on the primary. A gateway speaks for one mesh; traffic from a preset you are
+merely also listening to is not this one's to publish. See
+[[Listening on Several Presets]].
+
 ## JSON publish and subscribe
 
 With **Also publish human-readable JSON** on, MeshRF publishes a readable

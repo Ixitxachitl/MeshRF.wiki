@@ -55,6 +55,10 @@ supports. Higher rates give more visible spectrum and cost more CPU. The
 waterfall's maximum scroll speed is the receiver's native frame rate — sample
 rate divided by 1024 — so a higher rate also buys finer time resolution.
 
+The rate also decides how many presets can be received at once, and a HackRF's
+usable width is narrower than its rate — see
+[[Listening on Several Presets]].
+
 ## Transmitters
 
 ### HackRF One
@@ -148,6 +152,10 @@ retune an Auto slot and leave a pinned one alone.
 
 Pin a number when you need to sit on a specific frequency. Leave it on Auto when
 you want to keep matching whatever the rest of the mesh derives.
+
+The Auto slot is also where MeshRF looks for *other* presets' meshes when
+listening on several at once, since it is where an unconfigured node on that
+preset lands — see [[Listening on Several Presets]].
 
 Picking a region is a statement about what you are legally allowed to do. MeshRF
 enforces the band and the plan; it does not know your licence.
